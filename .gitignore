@@ -13,3 +13,18 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# IDE personal settings
+/.idea/deploymentTargetSelector.xml
+/.idea/deviceManager.xml
+/.idea/other.xml
+/.idea/dictionaries
+
+# Kotlin compiler session data
+.kotlin/
+
+# Secrets and signing keys (never commit)
+secrets.properties
+*.jks
+*.keystore
+google-services.json

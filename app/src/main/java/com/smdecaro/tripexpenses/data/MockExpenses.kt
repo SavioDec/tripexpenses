@@ -10,11 +10,12 @@ object MockExpenses {
         Expense(
             id = "1",
             name = "Universal Park",
-            note = "Tickets for the Universal park",
+            note = "Tickets for Universal Park",
             amount = BigDecimal("80.99"),
             exchangeRate = BigDecimal("5.70"),
             date = LocalDate.of(2026, 11, 30),
             currency = "USD",
+            homeCurrency = "BRL",
             category = ExpenseCategory.SIGHTSEEING
         ),
         Expense(
@@ -25,6 +26,7 @@ object MockExpenses {
             exchangeRate = BigDecimal("5.70"),
             date = LocalDate.of(2026, 12, 1),
             currency = "USD",
+            homeCurrency = "BRL",
             category = ExpenseCategory.FOOD
         ),
         Expense(
@@ -35,6 +37,7 @@ object MockExpenses {
             exchangeRate = BigDecimal("6.20"),
             date = LocalDate.of(2026, 12, 2),
             currency = "EUR",
+            homeCurrency = "BRL",
             category = ExpenseCategory.TRANSPORT
         ),
         Expense(
@@ -44,7 +47,8 @@ object MockExpenses {
             amount = BigDecimal("8500"),
             exchangeRate = BigDecimal("0.037"),
             date = LocalDate.of(2026, 12, 3),
-            currency = "JPY"
+            currency = "JPY",
+            homeCurrency = "BRL"
         ),
         Expense(
             id = "5",
@@ -54,6 +58,7 @@ object MockExpenses {
             exchangeRate = BigDecimal("7.30"),
             date = LocalDate.of(2026, 12, 4),
             currency = "GBP",
+            homeCurrency = "BRL",
             category = ExpenseCategory.FOOD
         ),
     )

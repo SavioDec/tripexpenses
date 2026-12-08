@@ -2,15 +2,20 @@ package com.smdecaro.tripexpenses.navigation
 
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.smdecaro.tripexpenses.data.MockExpenses
 import com.smdecaro.tripexpenses.ui.screens.AddExpenseScreen
-import com.smdecaro.tripexpenses.ui.screens.AddExpenseUiState
 import com.smdecaro.tripexpenses.ui.screens.ExpenseDetailScreen
 import com.smdecaro.tripexpenses.ui.screens.ExpenseListScreen
+import com.smdecaro.tripexpenses.ui.viewmodels.AddExpenseViewModel
+import com.smdecaro.tripexpenses.ui.viewmodels.ExpensesViewModel
 
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
@@ -20,16 +25,25 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
         modifier = modifier,
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator()
+        ),
         entryProvider = entryProvider {
             entry<ExpenseListRoute> {
+                val viewModel: ExpensesViewModel = viewModel()
+                val expenses by viewModel.expenses.collectAsStateWithLifecycle()
+
                 ExpenseListScreen(
-                    expenses = MockExpenses.expenses,
+                    expenses = expenses,
                     onExpenseClick = { expenseId -> backStack.add(ExpenseDetailRoute(expenseId)) },
                     onAddClick = { backStack.add(AddExpenseRoute) }
                 )
             }
             entry<ExpenseDetailRoute> { route ->
-                val expense = MockExpenses.expenses.firstOrNull { it.id == route.expenseId }
+                val viewModel: ExpensesViewModel = viewModel()
+                val expenses by viewModel.expenses.collectAsStateWithLifecycle()
+                val expense = expenses.firstOrNull { it.id == route.expenseId }
                 expense?.let {
                     ExpenseDetailScreen(
                         expense = it,
@@ -38,14 +52,20 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 }
             }
             entry<AddExpenseRoute> {
+                val viewModel: AddExpenseViewModel = viewModel()
+                val state by viewModel.uiState.collectAsStateWithLifecycle()
+
                 AddExpenseScreen(
-                    state = AddExpenseUiState(),
-                    onNameChange = {},
-                    onAmountChange = {},
-                    onNoteChange = {},
-                    onCategoryChange = {},
-                    onCurrencyChange = {},
-                    onSaveClick = {},
+                    state = state,
+                    onNameChange = viewModel::onNameChange,
+                    onAmountChange = viewModel::onAmountChange,
+                    onNoteChange = viewModel::onNoteChange,
+                    onCategoryChange = viewModel::onCategoryChange,
+                    onCurrencyChange = viewModel::onCurrencyChange,
+                    onSaveClick = {
+                        viewModel.save()
+                        backStack.removeLastOrNull()
+                    },
                     modifier = Modifier.safeDrawingPadding()
                 )
             }

@@ -7,6 +7,6 @@ import kotlinx.serialization.Serializable
 data object ExpenseListRoute: NavKey
 
 @Serializable
-data class ExpenseDetailRoute(val expenseId: String): NavKey
+data class ExpenseDetailRoute(val expenseId: String) : NavKey
 @Serializable
 data object AddExpenseRoute: NavKey

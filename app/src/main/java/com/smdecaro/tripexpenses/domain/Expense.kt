@@ -9,7 +9,7 @@ data class Expense(
     val name: String,
     val note: String?,
     val amount: BigDecimal,
-    val exchangeRate: BigDecimal, // TODO: Decide whether it should be required once the API is implemented
+    val exchangeRate: BigDecimal,
     val date: LocalDate,
     val currency: String,
     val homeCurrency: String,

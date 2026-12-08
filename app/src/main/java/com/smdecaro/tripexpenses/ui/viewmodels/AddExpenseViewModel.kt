@@ -79,20 +79,23 @@ class AddExpenseViewModel : ViewModel() {
                 return@launch
             }
 
-            ExpenseRepository.add(
-                Expense(
-                    id = UUID.randomUUID().toString(),
-                    name = state.name.trim(),
-                    note = state.note.trim().ifBlank { null },
-                    amount = amount,
-                    exchangeRate = exchangeRate,
-                    date = LocalDate.now(),
-                    currency = state.currency,
-                    homeCurrency = HOME_CURRENCY,
-                    category = state.category
-                )
+            val expense = Expense(
+                id = UUID.randomUUID().toString(),
+                name = state.name.trim(),
+                note = state.note.trim().ifBlank { null },
+                amount = amount,
+                exchangeRate = exchangeRate,
+                date = LocalDate.now(),
+                currency = state.currency,
+                homeCurrency = HOME_CURRENCY,
+                category = state.category
             )
-            _uiState.update { it.copy(saveState = SuspendState.Success(Unit)) }
+            try {
+                ExpenseRepository.add(expense)
+                _uiState.update { it.copy(saveState = SuspendState.Success(Unit)) }
+            } catch (_: IOException) {
+                _uiState.update { it.copy(saveState = SuspendState.Error) }
+            }
         }
     }
 

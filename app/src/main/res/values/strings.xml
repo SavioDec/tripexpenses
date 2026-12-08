@@ -19,9 +19,10 @@
     <string name="currency_error">Could not load currencies</string>
     <string name="currency_empty">No currencies available</string>
     <string name="retry">Try again</string>
-    <string name="add_save_error">Could not get the exchange rate. Try again.</string>
+    <string name="add_save_error">Could not save the expense. Try again.</string>
     <string name="list_empty">No expenses yet</string>
     <string name="delete_title">Delete this expense?</string>
     <string name="delete_confirm">Delete</string>
     <string name="delete_cancel">Cancel</string>
+    <string name="list_error">Could not load your expenses</string>
 </resources>

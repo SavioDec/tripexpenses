@@ -45,14 +45,15 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             entry<ExpenseDetailRoute> { route ->
                 val viewModel: ExpensesViewModel = viewModel()
                 val expenses by viewModel.expenses.collectAsStateWithLifecycle()
-                val expense = expenses.firstOrNull { it.id == route.expenseId }
+                val expense = (expenses as? SuspendState.Success)?.data
+                    ?.firstOrNull { it.id == route.expenseId }
                 expense?.let {
                     ExpenseDetailScreen(
                         expense = it,
                         onBackClick = { backStack.removeLastOrNull() },
                         onDeleteClick = {
-                            backStack.removeLastOrNull()
                             viewModel.delete(it.id)
+                            backStack.removeLastOrNull()
                         }
                     )
                 }

@@ -49,7 +49,11 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 expense?.let {
                     ExpenseDetailScreen(
                         expense = it,
-                        onBackClick = { backStack.removeLastOrNull() }
+                        onBackClick = { backStack.removeLastOrNull() },
+                        onDeleteClick = {
+                            backStack.removeLastOrNull()
+                            viewModel.delete(it.id)
+                        }
                     )
                 }
             }

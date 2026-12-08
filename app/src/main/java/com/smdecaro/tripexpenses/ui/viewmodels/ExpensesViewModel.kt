@@ -7,4 +7,8 @@ import kotlinx.coroutines.flow.StateFlow
 
 class ExpensesViewModel : ViewModel() {
     val expenses: StateFlow<List<Expense>> = ExpenseRepository.expenses
+
+    fun delete(expenseId: String) {
+        ExpenseRepository.delete(expenseId)
+    }
 }

@@ -19,4 +19,5 @@
     <string name="currency_error">Could not load currencies</string>
     <string name="currency_empty">No currencies available</string>
     <string name="retry">Try again</string>
+    <string name="add_save_error">Could not get the exchange rate. Try again.</string>
 </resources>

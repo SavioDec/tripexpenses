@@ -24,6 +24,10 @@ import com.smdecaro.tripexpenses.domain.CurrencyOption
 import com.smdecaro.tripexpenses.domain.ExpenseCategory
 import com.smdecaro.tripexpenses.ui.SuspendState
 import java.math.BigDecimal
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 
 data class AddExpenseUiState(
     val name: String = "",
@@ -31,13 +35,14 @@ data class AddExpenseUiState(
     val note: String = "",
     val category: ExpenseCategory = ExpenseCategory.OTHER,
     val currency: String = "USD",
-    val currencies: SuspendState<List<CurrencyOption>> = SuspendState.Loading
+    val currencies: SuspendState<List<CurrencyOption>> = SuspendState.Loading,
+    val saveState: SuspendState<Unit>? = null
 ) {
     val parsedAmount: BigDecimal?
         get() = amount.replace(',', '.').toBigDecimalOrNull()
 
     val canSave: Boolean
-        get() = name.isNotBlank() && (parsedAmount?.signum() ?: 0) > 0
+        get() = name.isNotBlank() && (parsedAmount?.signum() ?: 0) > 0 && saveState != SuspendState.Loading
 }
 
 @Composable
@@ -55,6 +60,7 @@ fun AddExpenseScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -107,12 +113,22 @@ fun AddExpenseScreen(
                 )
             }
         }
+        if (state.saveState == SuspendState.Error) {
+            Text(
+                text = stringResource(R.string.add_save_error),
+                color = MaterialTheme.colorScheme.error
+            )
+        }
         Button(
             onClick = onSaveClick,
             enabled = state.canSave,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(stringResource(R.string.add_save))
+            if (state.saveState == SuspendState.Loading) {
+                CircularProgressIndicator(modifier = Modifier.size(24.dp))
+            } else {
+                Text(stringResource(R.string.add_save))
+            }
         }
     }
 }

@@ -16,6 +16,8 @@ import com.smdecaro.tripexpenses.ui.screens.ExpenseDetailScreen
 import com.smdecaro.tripexpenses.ui.screens.ExpenseListScreen
 import com.smdecaro.tripexpenses.ui.viewmodels.AddExpenseViewModel
 import com.smdecaro.tripexpenses.ui.viewmodels.ExpensesViewModel
+import androidx.compose.runtime.LaunchedEffect
+import com.smdecaro.tripexpenses.ui.SuspendState
 
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
@@ -54,6 +56,9 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             entry<AddExpenseRoute> {
                 val viewModel: AddExpenseViewModel = viewModel()
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
+                if (state.saveState is SuspendState.Success) {
+                    LaunchedEffect(Unit) { backStack.removeLastOrNull() }
+                }
 
                 AddExpenseScreen(
                     state = state,
@@ -63,10 +68,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     onCategoryChange = viewModel::onCategoryChange,
                     onCurrencyChange = viewModel::onCurrencyChange,
                     onRetryClick = viewModel::loadCurrencies,
-                    onSaveClick = {
-                        viewModel.save()
-                        backStack.removeLastOrNull()
-                    },
+                    onSaveClick = viewModel::save,
                     modifier = Modifier.safeDrawingPadding()
                 )
             }

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.smdecaro.tripexpenses.R
 import com.smdecaro.tripexpenses.data.MockExpenses
 import com.smdecaro.tripexpenses.domain.Expense
+import androidx.compose.foundation.layout.Box
 
 @Composable
 fun ExpenseListScreen(
@@ -46,18 +47,29 @@ fun ExpenseListScreen(
             }
         }
     ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(expenses, key = { it.id }) { expense ->
-                ExpenseItem(
-                    expense = expense,
-                    onClick = { onExpenseClick(expense.id) }
-                )
+        if (expenses.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(stringResource(R.string.list_empty))
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(expenses, key = { it.id }) { expense ->
+                    ExpenseItem(
+                        expense = expense,
+                        onClick = { onExpenseClick(expense.id) }
+                    )
+                }
             }
         }
     }
@@ -106,9 +118,9 @@ fun ExpenseItem(expense: Expense, onClick: () -> Unit, modifier: Modifier = Modi
 
 @Preview(showBackground = true)
 @Composable
-private fun ExpenseListPreview() {
+private fun EmptyExpenseListPreview() {
     ExpenseListScreen(
-        expenses = MockExpenses.expenses,
+        expenses = emptyList(),
         onExpenseClick = {},
         onAddClick = {}
     )

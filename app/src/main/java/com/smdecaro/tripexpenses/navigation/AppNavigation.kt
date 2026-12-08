@@ -16,6 +16,8 @@ import com.smdecaro.tripexpenses.ui.screens.ExpenseDetailScreen
 import com.smdecaro.tripexpenses.ui.screens.ExpenseListScreen
 import com.smdecaro.tripexpenses.ui.viewmodels.AddExpenseViewModel
 import com.smdecaro.tripexpenses.ui.viewmodels.ExpensesViewModel
+import androidx.compose.runtime.LaunchedEffect
+import com.smdecaro.tripexpenses.ui.SuspendState
 
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
@@ -47,13 +49,20 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 expense?.let {
                     ExpenseDetailScreen(
                         expense = it,
-                        onBackClick = { backStack.removeLastOrNull() }
+                        onBackClick = { backStack.removeLastOrNull() },
+                        onDeleteClick = {
+                            backStack.removeLastOrNull()
+                            viewModel.delete(it.id)
+                        }
                     )
                 }
             }
             entry<AddExpenseRoute> {
                 val viewModel: AddExpenseViewModel = viewModel()
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
+                if (state.saveState is SuspendState.Success) {
+                    LaunchedEffect(Unit) { backStack.removeLastOrNull() }
+                }
 
                 AddExpenseScreen(
                     state = state,
@@ -62,10 +71,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     onNoteChange = viewModel::onNoteChange,
                     onCategoryChange = viewModel::onCategoryChange,
                     onCurrencyChange = viewModel::onCurrencyChange,
-                    onSaveClick = {
-                        viewModel.save()
-                        backStack.removeLastOrNull()
-                    },
+                    onRetryClick = viewModel::loadCurrencies,
+                    onSaveClick = viewModel::save,
                     modifier = Modifier.safeDrawingPadding()
                 )
             }

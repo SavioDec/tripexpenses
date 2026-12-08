@@ -9,6 +9,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -16,8 +18,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -34,8 +41,33 @@ import java.time.format.FormatStyle
 fun ExpenseDetailScreen(
     expense: Expense,
     onBackClick: () -> Unit,
+    onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var isConfirmingDelete by rememberSaveable { mutableStateOf(false) }
+
+    if (isConfirmingDelete) {
+        AlertDialog(
+            onDismissRequest = { isConfirmingDelete = false },
+            title = { Text(stringResource(R.string.delete_title)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        isConfirmingDelete = false
+                        onDeleteClick()
+                    }
+                ) {
+                    Text(stringResource(R.string.delete_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { isConfirmingDelete = false }) {
+                    Text(stringResource(R.string.delete_cancel))
+                }
+            }
+        )
+    }
+
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -46,6 +78,14 @@ fun ExpenseDetailScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.detail_back)
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { isConfirmingDelete = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = stringResource(R.string.delete_confirm)
                         )
                     }
                 }
@@ -146,7 +186,8 @@ private fun DetailParagraph(
 private fun ExpenseDetailWithNotePreview() {
     ExpenseDetailScreen(
         expense = MockExpenses.expenses[0],
-        onBackClick = {}
+        onBackClick = {},
+        onDeleteClick = {}
     )
 }
 
@@ -155,7 +196,8 @@ private fun ExpenseDetailWithNotePreview() {
 private fun ExpenseDetailWithoutNotePreview() {
     ExpenseDetailScreen(
         expense = MockExpenses.expenses[2],
-        onBackClick = {}
+        onBackClick = {},
+        onDeleteClick = {}
     )
 }
 
@@ -165,11 +207,12 @@ private fun ExpenseDetailWithLongNotePreview() {
     ExpenseDetailScreen(
         expense = MockExpenses.expenses[0].copy(
             note = "We bought the tickets online the night before to skip the line. " +
-                "The park opens at nine, so we arrived early and started with the " +
-                "biggest rides. Lunch was at the food court inside, and we stayed " +
-                "until the fireworks at the end of the day. Remember to bring " +
-                "sunscreen and a portable charger next time."
+                    "The park opens at nine, so we arrived early and started with the " +
+                    "biggest rides. Lunch was at the food court inside, and we stayed " +
+                    "until the fireworks at the end of the day. Remember to bring " +
+                    "sunscreen and a portable charger next time."
         ),
-        onBackClick = {}
+        onBackClick = {},
+        onDeleteClick = {}
     )
 }

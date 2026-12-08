@@ -13,4 +13,8 @@ object ExpenseRepository {
     fun add(expense: Expense) {
         _expenses.update { it + expense }
     }
+
+    fun delete(expenseId: String) {
+        _expenses.update { expenses -> expenses.filterNot { it.id == expenseId } }
+    }
 }

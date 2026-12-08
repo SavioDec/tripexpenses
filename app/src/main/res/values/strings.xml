@@ -16,4 +16,12 @@
     <string name="add_currency">Currency</string>
     <string name="currency_search">Search currency</string>
     <string name="list_add">Add expense</string>
+    <string name="currency_error">Could not load currencies</string>
+    <string name="currency_empty">No currencies available</string>
+    <string name="retry">Try again</string>
+    <string name="add_save_error">Could not get the exchange rate. Try again.</string>
+    <string name="list_empty">No expenses yet</string>
+    <string name="delete_title">Delete this expense?</string>
+    <string name="delete_confirm">Delete</string>
+    <string name="delete_cancel">Cancel</string>
 </resources>

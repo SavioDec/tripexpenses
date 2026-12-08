@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -20,7 +22,12 @@ import androidx.compose.ui.unit.dp
 import com.smdecaro.tripexpenses.R
 import com.smdecaro.tripexpenses.domain.CurrencyOption
 import com.smdecaro.tripexpenses.domain.ExpenseCategory
+import com.smdecaro.tripexpenses.ui.SuspendState
 import java.math.BigDecimal
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 
 data class AddExpenseUiState(
     val name: String = "",
@@ -28,13 +35,14 @@ data class AddExpenseUiState(
     val note: String = "",
     val category: ExpenseCategory = ExpenseCategory.OTHER,
     val currency: String = "USD",
-    val currencies: List<CurrencyOption> = emptyList()
+    val currencies: SuspendState<List<CurrencyOption>> = SuspendState.Loading,
+    val saveState: SuspendState<Unit>? = null
 ) {
     val parsedAmount: BigDecimal?
         get() = amount.replace(',', '.').toBigDecimalOrNull()
 
     val canSave: Boolean
-        get() = name.isNotBlank() && (parsedAmount?.signum() ?: 0) > 0
+        get() = name.isNotBlank() && (parsedAmount?.signum() ?: 0) > 0 && saveState != SuspendState.Loading
 }
 
 @Composable
@@ -45,12 +53,14 @@ fun AddExpenseScreen(
     onNoteChange: (String) -> Unit,
     onCategoryChange: (ExpenseCategory) -> Unit,
     onCurrencyChange: (String) -> Unit,
+    onRetryClick: () -> Unit,
     onSaveClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -68,11 +78,25 @@ fun AddExpenseScreen(
             modifier = Modifier.fillMaxWidth()
         )
         Text(stringResource(R.string.add_currency))
-        CurrencyPicker(
-            selected = state.currency,
-            currencies = state.currencies,
-            onSelect = onCurrencyChange
-        )
+        when (val currencies = state.currencies) {
+            SuspendState.Loading -> CircularProgressIndicator()
+            SuspendState.Error -> {
+                Text(stringResource(R.string.currency_error))
+                TextButton(onClick = onRetryClick) {
+                    Text(stringResource(R.string.retry))
+                }
+            }
+
+            is SuspendState.Success -> if (currencies.data.isEmpty()) {
+                Text(stringResource(R.string.currency_empty))
+            } else {
+                CurrencyPicker(
+                    selected = state.currency,
+                    currencies = currencies.data,
+                    onSelect = onCurrencyChange
+                )
+            }
+        }
         OutlinedTextField(
             value = state.note,
             onValueChange = onNoteChange,
@@ -89,12 +113,22 @@ fun AddExpenseScreen(
                 )
             }
         }
+        if (state.saveState == SuspendState.Error) {
+            Text(
+                text = stringResource(R.string.add_save_error),
+                color = MaterialTheme.colorScheme.error
+            )
+        }
         Button(
             onClick = onSaveClick,
             enabled = state.canSave,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(stringResource(R.string.add_save))
+            if (state.saveState == SuspendState.Loading) {
+                CircularProgressIndicator(modifier = Modifier.size(24.dp))
+            } else {
+                Text(stringResource(R.string.add_save))
+            }
         }
     }
 }
@@ -106,13 +140,15 @@ private fun AddExpensePreview() {
         state = AddExpenseUiState(
             name = "Coffee",
             amount = "4.50",
-            currencies = listOf(CurrencyOption("USD", "US Dollar"))
-        ),
-        onNameChange = {},
-        onAmountChange = {},
-        onNoteChange = {},
-        onCategoryChange = {},
-        onCurrencyChange = {},
-        onSaveClick = {}
-    )
+            currencies = SuspendState.Success(
+                listOf(CurrencyOption("USD", "US Dollar")))
+            ),
+            onNameChange = {},
+            onAmountChange = {},
+            onNoteChange = {},
+            onCategoryChange = {},
+            onCurrencyChange = {},
+            onRetryClick = {},
+            onSaveClick = {},
+        )
 }

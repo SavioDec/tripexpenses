@@ -16,6 +16,7 @@ import com.smdecaro.tripexpenses.ui.screens.ExpenseDetailScreen
 import com.smdecaro.tripexpenses.ui.screens.ExpenseListScreen
 import com.smdecaro.tripexpenses.ui.viewmodels.AddExpenseViewModel
 import com.smdecaro.tripexpenses.ui.viewmodels.ExpensesViewModel
+import com.smdecaro.tripexpenses.ui.viewmodels.HomeCurrencyViewModel
 import androidx.compose.runtime.LaunchedEffect
 import com.smdecaro.tripexpenses.ui.SuspendState
 
@@ -36,8 +37,14 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 val viewModel: ExpensesViewModel = viewModel()
                 val expenses by viewModel.expenses.collectAsStateWithLifecycle()
 
+                val homeCurrencyViewModel: HomeCurrencyViewModel = viewModel()
+                val homeCurrency by homeCurrencyViewModel.uiState.collectAsStateWithLifecycle()
+
                 ExpenseListScreen(
                     expenses = expenses,
+                    homeCurrency = homeCurrency,
+                    onHomeCurrencyChange = homeCurrencyViewModel::onHomeCurrencyChange,
+                    onRetryCurrenciesClick = homeCurrencyViewModel::loadCurrencies,
                     onExpenseClick = { expenseId -> backStack.add(ExpenseDetailRoute(expenseId)) },
                     onAddClick = { backStack.add(AddExpenseRoute) }
                 )

@@ -25,4 +25,6 @@
     <string name="delete_confirm">Delete</string>
     <string name="delete_cancel">Cancel</string>
     <string name="list_error">Could not load your expenses</string>
+    <string name="list_conversion_error">Could not convert your expenses. Try again.</string>
+    <string name="list_retry_currencies">Retry currencies</string>
 </resources>

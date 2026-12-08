@@ -8,17 +8,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,24 +32,53 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.smdecaro.tripexpenses.R
 import com.smdecaro.tripexpenses.data.MockExpenses
+import com.smdecaro.tripexpenses.domain.CurrencyOption
 import com.smdecaro.tripexpenses.domain.Expense
 import com.smdecaro.tripexpenses.ui.SuspendState
 
+data class HomeCurrencyUiState(
+    val selected: String = "BRL",
+    val currencies: SuspendState<List<CurrencyOption>> = SuspendState.Loading,
+    val conversion: SuspendState<Unit>? = null
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExpenseListScreen(
     expenses: SuspendState<List<Expense>>,
+    homeCurrency: HomeCurrencyUiState,
+    onHomeCurrencyChange: (String) -> Unit,
+    onRetryCurrenciesClick: () -> Unit,
     onExpenseClick: (String) -> Unit,
     onAddClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isConverting = homeCurrency.conversion == SuspendState.Loading
+
     Scaffold(
         modifier = modifier,
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.app_name)) },
+                actions = {
+                    HomeCurrencyAction(
+                        state = homeCurrency,
+                        onHomeCurrencyChange = onHomeCurrencyChange,
+                        onRetryClick = onRetryCurrenciesClick,
+                        modifier = Modifier.padding(end = 16.dp)
+                    )
+                }
+            )
+        },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddClick) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(R.string.list_add)
-                )
+            // Hidden while converting, so no expense is added with the old currency.
+            if (!isConverting) {
+                FloatingActionButton(onClick = onAddClick) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = stringResource(R.string.list_add)
+                    )
+                }
             }
         }
     ) { innerPadding ->
@@ -53,17 +86,31 @@ fun ExpenseListScreen(
             .fillMaxSize()
             .padding(innerPadding)
 
-        when (expenses) {
-            SuspendState.Loading -> CenteredBox(contentModifier) { CircularProgressIndicator() }
-            SuspendState.Error -> CenteredBox(contentModifier) {
-                Text(stringResource(R.string.list_error))
+        Column(modifier = contentModifier) {
+            if (homeCurrency.conversion == SuspendState.Error) {
+                Text(
+                    text = stringResource(R.string.list_conversion_error),
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
             }
+            val listModifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
 
-            is SuspendState.Success -> if (expenses.data.isEmpty()) {
-                CenteredBox(contentModifier) { Text(stringResource(R.string.list_empty)) }
-            } else {
-                LazyColumn(
-                    modifier = contentModifier,
+            when {
+                isConverting || expenses == SuspendState.Loading ->
+                    CenteredBox(listModifier) { CircularProgressIndicator() }
+
+                expenses !is SuspendState.Success -> CenteredBox(listModifier) {
+                    Text(stringResource(R.string.list_error))
+                }
+
+                expenses.data.isEmpty() ->
+                    CenteredBox(listModifier) { Text(stringResource(R.string.list_empty)) }
+
+                else -> LazyColumn(
+                    modifier = listModifier,
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -75,6 +122,32 @@ fun ExpenseListScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun HomeCurrencyAction(
+    state: HomeCurrencyUiState,
+    onHomeCurrencyChange: (String) -> Unit,
+    onRetryClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    when (val currencies = state.currencies) {
+        SuspendState.Loading -> CircularProgressIndicator(modifier = modifier.size(24.dp))
+        SuspendState.Error -> TextButton(onClick = onRetryClick, modifier = modifier) {
+            Text(stringResource(R.string.list_retry_currencies))
+        }
+
+        is SuspendState.Success -> if (currencies.data.isEmpty()) {
+            Text(text = stringResource(R.string.currency_empty), modifier = modifier)
+        } else {
+            CurrencyPicker(
+                selected = state.selected,
+                currencies = currencies.data,
+                onSelect = onHomeCurrencyChange,
+                modifier = modifier
+            )
         }
     }
 }
@@ -132,6 +205,11 @@ fun ExpenseItem(expense: Expense, onClick: () -> Unit, modifier: Modifier = Modi
 private fun ExpenseListPreview() {
     ExpenseListScreen(
         expenses = SuspendState.Success(MockExpenses.expenses),
+        homeCurrency = HomeCurrencyUiState(
+            currencies = SuspendState.Success(listOf(CurrencyOption("BRL", "Brazilian Real")))
+        ),
+        onHomeCurrencyChange = {},
+        onRetryCurrenciesClick = {},
         onExpenseClick = {},
         onAddClick = {}
     )
@@ -142,6 +220,11 @@ private fun ExpenseListPreview() {
 private fun EmptyExpenseListPreview() {
     ExpenseListScreen(
         expenses = SuspendState.Success(emptyList()),
+        homeCurrency = HomeCurrencyUiState(
+            currencies = SuspendState.Success(listOf(CurrencyOption("BRL", "Brazilian Real")))
+        ),
+        onHomeCurrencyChange = {},
+        onRetryCurrenciesClick = {},
         onExpenseClick = {},
         onAddClick = {}
     )

@@ -1,12 +1,13 @@
 # Trip Expenses
 
-Aplicativo Android para controlar gastos de viagem em moedas estrangeiras e ver quanto cada um custa na moeda de casa (BRL).
+Aplicativo Android para controlar gastos de viagem em moedas estrangeiras e ver quanto cada um custa na moeda de casa (BRL por padrão, podendo ser trocada).
 
 ## Funcionalidades
 
 - Listar, adicionar e excluir gastos
 - Detalhes do gasto com valor, cotação, total convertido, data e observação opcional
 - Lista de moedas e cotações vindas da [API Frankfurter](https://frankfurter.dev)
+- Escolha da moeda de casa no topo da lista; todos os gastos são reconvertidos usando a cotação da data de cada um
 - Indicação de carregamento, erro e lista vazia
 - Gastos salvos no próprio aparelho
 

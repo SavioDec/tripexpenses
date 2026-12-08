@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -20,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.smdecaro.tripexpenses.R
 import com.smdecaro.tripexpenses.domain.CurrencyOption
 import com.smdecaro.tripexpenses.domain.ExpenseCategory
+import com.smdecaro.tripexpenses.ui.SuspendState
 import java.math.BigDecimal
 
 data class AddExpenseUiState(
@@ -28,7 +31,7 @@ data class AddExpenseUiState(
     val note: String = "",
     val category: ExpenseCategory = ExpenseCategory.OTHER,
     val currency: String = "USD",
-    val currencies: List<CurrencyOption> = emptyList()
+    val currencies: SuspendState<List<CurrencyOption>> = SuspendState.Loading
 ) {
     val parsedAmount: BigDecimal?
         get() = amount.replace(',', '.').toBigDecimalOrNull()
@@ -45,6 +48,7 @@ fun AddExpenseScreen(
     onNoteChange: (String) -> Unit,
     onCategoryChange: (ExpenseCategory) -> Unit,
     onCurrencyChange: (String) -> Unit,
+    onRetryClick: () -> Unit,
     onSaveClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -68,11 +72,25 @@ fun AddExpenseScreen(
             modifier = Modifier.fillMaxWidth()
         )
         Text(stringResource(R.string.add_currency))
-        CurrencyPicker(
-            selected = state.currency,
-            currencies = state.currencies,
-            onSelect = onCurrencyChange
-        )
+        when (val currencies = state.currencies) {
+            SuspendState.Loading -> CircularProgressIndicator()
+            SuspendState.Error -> {
+                Text(stringResource(R.string.currency_error))
+                TextButton(onClick = onRetryClick) {
+                    Text(stringResource(R.string.retry))
+                }
+            }
+
+            is SuspendState.Success -> if (currencies.data.isEmpty()) {
+                Text(stringResource(R.string.currency_empty))
+            } else {
+                CurrencyPicker(
+                    selected = state.currency,
+                    currencies = currencies.data,
+                    onSelect = onCurrencyChange
+                )
+            }
+        }
         OutlinedTextField(
             value = state.note,
             onValueChange = onNoteChange,
@@ -106,13 +124,15 @@ private fun AddExpensePreview() {
         state = AddExpenseUiState(
             name = "Coffee",
             amount = "4.50",
-            currencies = listOf(CurrencyOption("USD", "US Dollar"))
-        ),
-        onNameChange = {},
-        onAmountChange = {},
-        onNoteChange = {},
-        onCategoryChange = {},
-        onCurrencyChange = {},
-        onSaveClick = {}
-    )
+            currencies = SuspendState.Success(
+                listOf(CurrencyOption("USD", "US Dollar")))
+            ),
+            onNameChange = {},
+            onAmountChange = {},
+            onNoteChange = {},
+            onCategoryChange = {},
+            onCurrencyChange = {},
+            onRetryClick = {},
+            onSaveClick = {},
+        )
 }

@@ -62,6 +62,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     onNoteChange = viewModel::onNoteChange,
                     onCategoryChange = viewModel::onCategoryChange,
                     onCurrencyChange = viewModel::onCurrencyChange,
+                    onRetryClick = viewModel::loadCurrencies,
                     onSaveClick = {
                         viewModel.save()
                         backStack.removeLastOrNull()

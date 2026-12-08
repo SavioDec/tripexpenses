@@ -1,14 +1,21 @@
 package com.smdecaro.tripexpenses.ui.viewmodels
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.smdecaro.tripexpenses.data.CurrencyRepository
 import com.smdecaro.tripexpenses.data.ExpenseRepository
 import com.smdecaro.tripexpenses.domain.Expense
 import com.smdecaro.tripexpenses.domain.ExpenseCategory
+import com.smdecaro.tripexpenses.ui.SuspendState
 import com.smdecaro.tripexpenses.ui.screens.AddExpenseUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.serialization.SerializationException
+import retrofit2.HttpException
+import java.io.IOException
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
@@ -16,6 +23,26 @@ import java.util.UUID
 class AddExpenseViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(AddExpenseUiState())
     val uiState: StateFlow<AddExpenseUiState> = _uiState.asStateFlow()
+
+    init {
+        loadCurrencies()
+    }
+
+    fun loadCurrencies(){
+        viewModelScope.launch {
+            _uiState.update { it.copy(currencies = SuspendState.Loading) }
+            val result = try {
+                SuspendState.Success(CurrencyRepository.getCurrencies())
+            }catch (_: IOException){
+                SuspendState.Error
+            }catch (_: HttpException){
+                SuspendState.Error
+            }catch (_: SerializationException){
+                SuspendState.Error
+            }
+            _uiState.update { it.copy(currencies = result) }
+        }
+    }
 
     fun onNameChange(name: String) {
         _uiState.update { it.copy(name = name) }

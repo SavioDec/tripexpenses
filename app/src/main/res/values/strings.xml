@@ -8,4 +8,11 @@
     <string name="detail_total">Total</string>
     <string name="detail_date">Date</string>
     <string name="detail_note">Note</string>
+    <string name="add_name">Name</string>
+    <string name="add_amount">Amount</string>
+    <string name="add_note">Note (optional)</string>
+    <string name="add_category">Category</string>
+    <string name="add_save">Save</string>
+    <string name="add_currency">Currency</string>
+    <string name="currency_search">Search currency</string>
 </resources>

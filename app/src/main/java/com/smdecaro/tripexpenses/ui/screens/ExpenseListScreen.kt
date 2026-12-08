@@ -1,6 +1,7 @@
 package com.smdecaro.tripexpenses.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -27,11 +29,11 @@ import androidx.compose.ui.unit.dp
 import com.smdecaro.tripexpenses.R
 import com.smdecaro.tripexpenses.data.MockExpenses
 import com.smdecaro.tripexpenses.domain.Expense
-import androidx.compose.foundation.layout.Box
+import com.smdecaro.tripexpenses.ui.SuspendState
 
 @Composable
 fun ExpenseListScreen(
-    expenses: List<Expense>,
+    expenses: SuspendState<List<Expense>>,
     onExpenseClick: (String) -> Unit,
     onAddClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -47,31 +49,40 @@ fun ExpenseListScreen(
             }
         }
     ) { innerPadding ->
-        if (expenses.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(stringResource(R.string.list_empty))
+        val contentModifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding)
+
+        when (expenses) {
+            SuspendState.Loading -> CenteredBox(contentModifier) { CircularProgressIndicator() }
+            SuspendState.Error -> CenteredBox(contentModifier) {
+                Text(stringResource(R.string.list_error))
             }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(expenses, key = { it.id }) { expense ->
-                    ExpenseItem(
-                        expense = expense,
-                        onClick = { onExpenseClick(expense.id) }
-                    )
+
+            is SuspendState.Success -> if (expenses.data.isEmpty()) {
+                CenteredBox(contentModifier) { Text(stringResource(R.string.list_empty)) }
+            } else {
+                LazyColumn(
+                    modifier = contentModifier,
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(expenses.data, key = { it.id }) { expense ->
+                        ExpenseItem(
+                            expense = expense,
+                            onClick = { onExpenseClick(expense.id) }
+                        )
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CenteredBox(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        content()
     }
 }
 
@@ -118,9 +129,19 @@ fun ExpenseItem(expense: Expense, onClick: () -> Unit, modifier: Modifier = Modi
 
 @Preview(showBackground = true)
 @Composable
+private fun ExpenseListPreview() {
+    ExpenseListScreen(
+        expenses = SuspendState.Success(MockExpenses.expenses),
+        onExpenseClick = {},
+        onAddClick = {}
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
 private fun EmptyExpenseListPreview() {
     ExpenseListScreen(
-        expenses = emptyList(),
+        expenses = SuspendState.Success(emptyList()),
         onExpenseClick = {},
         onAddClick = {}
     )
